@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Grand Mobile | 32 server — Kill-list — Битва за фургон</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0f0f12;
+      --card: rgba(255,255,255,0.03);
+      --glass: rgba(255,255,255,0.03);
+      --muted: #9aa1ac;
+      --accent-violet: #9b59ff;
+      --accent-green: #2ecc71;
+      --accent-yellow: #f1c40f;
+      --accent-cyan: #45d0ff;
+      --row-hover: rgba(255,255,255,0.03);
+      --glass-blur: 10px;
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{margin:0;background:linear-gradient(180deg,#06060a 0%, #0a0a0d 100%);color:#e6eef6;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:40px}
+
+    .wrap{width:1100px;max-width:95%;}
+
+    .panel{background:var(--card);border-radius:14px;padding:18px;backdrop-filter: blur(var(--glass-blur));box-shadow:0 6px 30px rgba(2,6,23,0.7);}
+
+    .header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .title{display:flex;flex-direction:column}
+    .title h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-0.2px}
+    .title .sub{font-size:13px;color:var(--muted);margin-top:6px}
+
+    /* Banner */
+    .banner{height:220px;border-radius:12px;background:linear-gradient(90deg, rgba(155,89,255,0.14), rgba(69,208,255,0.06));display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+    .banner .overlay{position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.3));mix-blend-mode:multiply}
+    .banner .meta{position:relative;z-index:2;text-align:center}
+    .banner h2{margin:0;font-size:28px}
+    .banner p{margin:6px 0 0;color:var(--muted)}
+    .banner .upload{position:absolute;right:14px;bottom:14px;z-index:3}
+    .upload input{display:none}
+    .upload label{background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;font-size:13px;cursor:pointer;border:1px solid rgba(255,255,255,0.04)}
+
+    /* Table */
+    .controls{display:flex;align-items:center;gap:12px;margin:14px 0}
+    .controls .filter{background:rgba(255,255,255,0.02);padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);display:flex;gap:8px;align-items:center}
+    .org-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));cursor:pointer}
+    .org-dot{width:10px;height:10px;border-radius:50%}
+
+    table{width:100%;border-collapse:collapse;margin-top:6px}
+    thead th{font-size:12px;text-align:left;color:var(--muted);padding:12px 10px}
+    tbody tr{background:transparent;border-radius:8px;transition:transform .28s cubic-bezier(.2,.9,.3,1), background .2s ease;display:table-row}
+    tbody tr:hover{background:var(--row-hover);transform:translateY(-4px)}
+    td{padding:14px 10px;vertical-align:middle}
+
+    .org-cell{display:flex;align-items:center;gap:12px}
+    .org-pill{padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px;color:#061018}
+
+    .nick{font-weight:700}
+    .kills{display:flex;align-items:center;gap:8px;font-weight:800}
+    .skull{width:18px;height:18px;display:inline-block}
+
+    /* Dropdown */
+    .dropdown{position:relative}
+    .menu{position:absolute;top:34px;left:0;background:#071015;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,0.6);min-width:220px;display:none;z-index:50}
+    .menu.show{display:block}
+    .menu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:8px;background:transparent;border:none;color:#dfe9f8;cursor:pointer}
+    .menu button:hover{background:rgba(255,255,255,0.02)}
+    .menu .reset{font-size:13px;color:var(--muted);padding-top:6px}
+
+    /* small */
+    .date{font-size:13px;color:var(--muted)}
+
+    /* responsive */
+    @media (max-width:720px){
+      .banner{height:160px}
+      thead th:nth-child(3), td:nth-child(3){display:none}
+    }
+
+    /* Entry animation */
+    @keyframes slideIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    tbody tr{animation:slideIn .5s both}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="header">
+        <div class="title">
+          <h1>Grand Mobile | 32 server — Kill-list</h1>
+          
+        </div>
+        
+      </div>
+
+      <div class="banner" id="banner">
+        <div class="overlay"></div>
+        <div class="meta">
+          
+          
+        </div>
+        <div class="upload">
+          <input id="bannerInput" type="file" accept="image/*">
+          <label for="bannerInput">Загрузить баннер</label>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="controls">
+        <div class="filter dropdown">
+          <div class="org-badge" id="orgToggle">
+            <span style="font-size:13px;color:var(--muted)">Организация</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" style="opacity:.8;margin-left:6px"><path fill="currentColor" d="M7 10l5 5 5-5z"></path></svg>
+          </div>
+          <div class="menu" id="orgMenu">
+            <button data-org="all"><span>Все организации</span></button>
+            <hr style="border:none;border-top:1px solid rgba(255,255,255,0.03);margin:8px 0">
+            <button data-org="orehov"><span style="width:12px;height:12px;border-radius:3px;background:var(--accent-violet);display:inline-block;margin-right:8px"></span>Ореховская ОПГ</button>
+            <button data-org="tambov"><span style="width:12px;height:12px;border-radius:3px;background:var(--accent-green);display:inline-block;margin-right:8px"></span>Тамбовская ОПГ</button>
+            <button data-org="kurgan"><span style="width:12px;height:12px;border-radius:3px;background:var(--accent-yellow);display:inline-block;margin-right:8px"></span>Курганская ОПГ</button>
+            <button data-org="kavkaz"><span style="width:12px;height:12px;border-radius:3px;background:var(--accent-cyan);display:inline-block;margin-right:8px"></span>Кавказская ОПГ</button>
+          </div>
+        </div>
+
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <div style="font-size:13px;color:var(--muted)">Сортировать по:</div>
+          <select id="sortSelect" style="background:transparent;border:1px solid rgba(255,255,255,0.03);padding:8px;border-radius:8px;color:#e6eef6">
+            <option value="kills_desc">Убийства (по убыв.)</option>
+            <option value="kills_asc">Убийства (по возр.)</option>
+            <option value="nick_az">Nick (A→Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="overflow:hidden;border-radius:10px">
+        <table aria-label="kill-list">
+          <thead>
+            <tr>
+              <th>Организация</th>
+              <th>NickName</th>
+              <th>Количество убийств</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data sample
+    const DATA = [
+      {org:'orehov', orgName:'Ореховская ОПГ', nick:'Pumpic_Destarionz', kills:8},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Nik_Fury ', kills:6},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Stepan_Belka ', kills:5},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Kenzie_Prince ', kills:4},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Maxim_Galomidov ', kills:3},
+      {org:'kurgan', orgName:'Курганская ОПГ', nick:'Husauam_Rorstrom ', kills:3},
+      {org:'kavkaz', orgName:'Кавказская ОПГ', nick:'Mana_Smolin ', kills:3},
+      {org:'kavkaz', orgName:'Кавказская ОПГ', nick:'Dmitry_Chernov ', kills:3},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Stalin_Germanets ', kills:3},
+      {org:'orehov', orgName:'Ореховская ОПГ', nick:'Kasper_Destalione ', kills:3},
+      {org:'orehov', orgName:'Ореховская ОПГ', nick:'Dmitriy_Vrnov ', kills:2},
+      {org:'orehov', orgName:'Ореховская ОПГ', nick:'Kawa_Kawamn ', kills:2},
+      {org:'orehov', orgName:'Ореховская ОПГ', nick:'Qora_Kara ', kills:2},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Jordi_Runolfsson ', kills:2},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Doc_Smiith ', kills:1},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'London_Sterling ', kills:1},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Brayn_Okonor ', kills:1},
+      {org:'kurgan', orgName:'Курганская ОПГ', nick:'Daria_Krasvlad ', kills:1},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Sergey_Hyssdugs ', kills:1},
+      {org:'kavkaz', orgName:'Кавказская ОПГ', nick:'Evgenii_Suzuki ', kills:1},
+      {org:'kurgan', orgName:'Курганская ОПГ', nick:'Karina_Mironova ', kills:1},
+      {org:'kavkaz', orgName:'Кавказская ОПГ', nick:'Raiana_Raianowa ', kills:1},
+      {org:'orehov', orgName:'Ореховская ОПГ', nick:'Sergey_Byrmak ', kills:1},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Art_Tagnetti ', kills:1},
+      {org:'orehov', orgName:'Ореховская ОПГ', nick:'Matik_Markelov ', kills:1},
+      {org:'orehov', orgName:'Ореховская ОПГ', nick:'Dima_Schum  ', kills:1},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Markus_Xyligan  ', kills:1},
+      {org:'orehov', orgName:'Ореховская ОПГ', nick:'Anastasiya_Mills  ', kills:1},
+      {org:'tambov', orgName:'Тамбовская ОПГ', nick:'Fiona_Checkmate  ', kills:1},
+    ];
+
+    const COLORS = {
+      orehov: 'linear-gradient(90deg,var(--accent-violet), rgba(155,89,255,0.6))',
+      tambov: 'linear-gradient(90deg,var(--accent-green), rgba(46,204,113,0.6))',
+      kurgan: 'linear-gradient(90deg,var(--accent-yellow), rgba(241,196,15,0.2))',
+      kavkaz: 'linear-gradient(90deg,var(--accent-cyan), rgba(69,208,255,0.2))'
+    }
+
+    const orgMenu = document.getElementById('orgMenu');
+    const orgToggle = document.getElementById('orgToggle');
+    const tableBody = document.getElementById('tableBody');
+    const sortSelect = document.getElementById('sortSelect');
+
+    let activeFilter = 'all';
+
+    function buildRow(item){
+      const tr = document.createElement('tr');
+      tr.className = 'row-'+item.org;
+
+      const tdOrg = document.createElement('td');
+      tdOrg.innerHTML = `<div class="org-cell"><div style="width:12px;height:12px;border-radius:3px;background:${getOrgColorVar(item.org)}"></div><div style=\"display:flex;flex-direction:column\"><div class=\"org-pill\" style=\"background:${getOrgColorVar(item.org)};color:#061018\">${item.orgName}</div><div style=\"font-size:12px;color:var(--muted);margin-top:6px\">${item.org.toUpperCase()}</div></div></div>`;
+
+      const tdNick = document.createElement('td');
+      tdNick.innerHTML = `<div class="nick">${escapeHtml(item.nick)}</div>`;
+
+      const tdKills = document.createElement('td');
+      tdKills.innerHTML = `<div class="kills"><svg class="skull" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12 2C8.134 2 5 5.134 5 9c0 1.657.648 3.164 1.707 4.293A2 2 0 0 0 8 16v1a1 1 0 0 0 1 1h.5a.5.5 0 0 0 .5-.5V16h4v1.5a.5.5 0 0 0 .5.5H15a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.293-2.707C18.352 12.164 19 10.657 19 9c0-3.866-3.134-7-7-7zm-3 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm6 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg><span>${item.kills} Kill's</span></div>`;
+
+      tr.appendChild(tdOrg);
+      tr.appendChild(tdNick);
+      tr.appendChild(tdKills);
+
+      return tr;
+    }
+
+    function getOrgColorVar(org){
+      switch(org){
+        case 'orehov': return 'var(--accent-violet)';
+        case 'tambov': return 'var(--accent-green)';
+        case 'kurgan': return 'var(--accent-yellow)';
+        case 'kavkaz': return 'var(--accent-cyan)';
+      }
+      return '#888';
+    }
+
+    function render(){
+      // copy
+      let list = DATA.slice();
+      // filter
+      if(activeFilter !== 'all') list = list.filter(i=>i.org===activeFilter);
+      // sort
+      const s = sortSelect.value;
+      if(s==='kills_desc') list.sort((a,b)=>b.kills-a.kills);
+      if(s==='kills_asc') list.sort((a,b)=>a.kills-b.kills);
+      if(s==='nick_az') list.sort((a,b)=>a.nick.localeCompare(b.nick));
+
+      tableBody.innerHTML = '';
+      list.forEach((it, idx)=>{
+        const r = buildRow(it);
+        // stagger animation
+        r.style.animationDelay = (idx*60)+'ms';
+        tableBody.appendChild(r);
+      });
+    }
+
+    // dropdown toggle
+    orgToggle.addEventListener('click', ()=>{
+      orgMenu.classList.toggle('show');
+    });
+
+    orgMenu.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const org = btn.dataset.org;
+      if(!org || org==='all') activeFilter='all'; else activeFilter=org;
+      orgMenu.classList.remove('show');
+      // update toggle text
+      const name = (activeFilter==='all')? 'Все организации' : (btn.textContent.trim());
+      orgToggle.querySelector('span').textContent = name;
+      render();
+    });
+
+    sortSelect.addEventListener('change', render);
+
+    // banner upload
+    const banner = document.getElementById('banner');
+    const bannerInput = document.getElementById('bannerInput');
+    bannerInput.addEventListener('change', (e)=>{
+      const f = e.target.files[0];
+      if(!f) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        banner.style.backgroundImage = `url(${reader.result})`;
+        banner.style.backgroundSize = 'cover';
+        banner.style.backgroundPosition = 'center';
+      };
+      reader.readAsDataURL(f);
+    });
+
+    // click outside to close menu
+    document.addEventListener('click', (e)=>{
+      if(!e.target.closest('.dropdown')) orgMenu.classList.remove('show');
+    });
+
+    // sanitize
+    function escapeHtml(s){ return String(s).replace(/[&<>\"]/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;' }[c]||c)); }
+
+    // initial render
+    render();
+  </script>
+</body>
+</html>
